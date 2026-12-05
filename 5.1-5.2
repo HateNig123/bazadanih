@@ -124,40 +124,6 @@ DELETE FROM clients
 WHERE phone = '+70000000000';
 
 
-DO $$
-BEGIN
-    IF EXISTS (
-        SELECT 1 FROM stock WHERE id_phone = 1
-    ) THEN
-        UPDATE stock
-        SET quantity = quantity + 1
-        WHERE id_phone = 1;
-    ELSE
-        INSERT INTO stock (id_phone, quantity)
-        VALUES (1, 1);
-    END IF;
-END
-$$;
-
-
-DO $$
-BEGIN
-    IF NOT EXISTS (
-        SELECT 1 FROM pg_roles WHERE rolname = 'shop_reader'
-    ) THEN
-        EXECUTE 'CREATE USER shop_reader WITH PASSWORD ''shop12345''';
-    END IF;
-
-    EXECUTE 'GRANT USAGE ON SCHEMA public TO shop_reader';
-    EXECUTE 'GRANT SELECT ON phones, stock, clients, employees, sales TO shop_reader';
-
-EXCEPTION
-    WHEN insufficient_privilege THEN
-        NULL;
-END
-$$;
-
-
 SELECT
     table_name,
     column_name,
